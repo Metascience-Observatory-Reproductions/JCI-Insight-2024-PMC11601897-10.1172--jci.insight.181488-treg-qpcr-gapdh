@@ -144,6 +144,29 @@ The match was replayed independently and reviewed against the paper's text. The 
 
 **Reading it.** A reproduced column shows that the published numbers equal a generator's output. It does not show how they got there. There can be innocent explanations, such as a placeholder table left in by mistake, a disclosed simulation we missed, or undisclosed anonymisation. The sections above state what the paper says about the values and what is still unexplained.
 
+<!-- rngdetect-kit:start -->
+## Generator details
+
+Every block the `rngdetect` screen matched in this paper, with the call that regenerates it.
+`rngdetect_replay_kit/` replays each block in a fresh session and checks it cell by cell against the
+published values (`published_values.csv` gives each value's sheet and cell). The kit is
+written automatically from the screen's fits and covers only those blocks; the sections above
+cover the rest of the reproduction.
+
+| block | where | Python (NumPy) | MATLAB / R | stream positions | values reproduced |
+|---|---|---|---|---|---|
+| F1B1 | jciinsight-9-181488-s147.xlsx [Fig. 4G_CTLA4], column 'GAPDH' | — (R's generator) | R: `set.seed(123)`, then `runif(648, 26.701, 29.001)` | 324–647 | 324 of 324 |
+| F2B1 | jciinsight-9-181488-s147.xlsx [Fig. 4G_FGFBP2], column 'GAPDH' | — (R's generator) | R: `set.seed(123)`, then `runif(648, 26.701, 29.001)` | 324–647 | 324 of 324 |
+| F3B1 | jciinsight-9-181488-s147.xlsx [Fig. 4G_KLRC1], column 'GAPDH' | — (R's generator) | R: `set.seed(123)`, then `runif(648, 26.701, 29.001)` | 324–647 | 324 of 324 |
+| F4B1 | jciinsight-9-181488-s147.xlsx [Fig. 4G_TGFB1], column 'GAPDH' | — (R's generator) | R: `set.seed(123)`, then `runif(648, 26.701, 29.001)` | 324–647 | 324 of 324 |
+
+- **Stream positions** are 0-based draws after seeding. A block starting at position *k* takes
+  the values that follow the first *k* draws; the code draws through the block's last position
+  and keeps the block's slice (see `replay.py` and `replay.R`).
+- **Consecutive blocks.** Blocks under one seed whose positions follow on from each other are
+  consistent with one run of the generator drawing them in order.
+<!-- rngdetect-kit:end -->
+
 ## Files
 
 | file | contents |
@@ -157,6 +180,7 @@ The match was replayed independently and reviewed against the paper's text. The 
 | `compare.csv` | published value, generated value (exact unrounded float) and diff (published − generated), written by `replay.py` |
 | `requirements.txt` | Python dependencies (`numpy`, `scipy`) |
 | `sources/` | downloaded article files and supplementary workbooks for local reference; not committed (see `.gitignore`) |
+| `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, `replay.R`, and the `compare.csv` they write |
 
 ## Run
 
@@ -164,5 +188,6 @@ The match was replayed independently and reviewed against the paper's text. The 
     python replay.py
     python checks.py
     Rscript replay.R
+    cd rngdetect_replay_kit && python replay.py && Rscript replay.R
 
 **Funding stated** (Acknowledgments). "This study was supported by the National Natural Science Foundation of China (81721003). The funding body had no role in study design, analysis of data, writing of the manuscript, or the decision to submit the manuscript for publication."
