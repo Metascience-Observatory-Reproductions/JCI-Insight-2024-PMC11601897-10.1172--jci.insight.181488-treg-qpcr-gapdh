@@ -35,17 +35,25 @@ out, tally = [], {}
 for r in rows:
     b, i = r['block'], int(r['index'])
     pub, tol, claimed = float(r['published']), float(r['tolerance']), r['claimed'] == '1'
+    # printed = round(), floor() or ceil() of the generated value at the printed precision
+    centre = pub + {'round': 0.0, 'floor': tol, 'ceil': -tol}[r['rule']]
     g = GEN.get(b)
-    gen = None if g is None or g[i] != g[i] else float(g[i])
-    ok = gen is not None and abs(pub - gen) <= tol
-    near = gen is not None and not ok and abs(pub - gen) <= 3 * tol   # one unit of the last digit
-    k = tally.setdefault(b, [0, 0, 0, 0])
+    if g is None:
+        tally.setdefault(b, [0, 0, 0, 0, 0])[1] += claimed   # not a Python block (see replay.R)
+        continue
+    gen = None if g[i] != g[i] else float(g[i])
+    miss = None if gen is None else abs(centre - gen)
+    ok = gen is not None and miss <= tol
+    near = gen is not None and not ok and miss <= 3 * tol   # one unit of the last digit
+    fit = gen is not None and not ok and not near and miss <= float(r['fit_tolerance'])   # the screen's own tolerance
+    k = tally.setdefault(b, [0, 0, 0, 0, 0])
     k[0] += ok and claimed
     k[1] += claimed
     k[2] += gen is not None
     k[3] += near and claimed
+    k[4] += fit and claimed
     d = None if gen is None else pub - gen
-    out.append({'block': b, 'index': i, 'location': r['location'], 'published': r['published'],
+    out.append({'block': b, 'index': i, 'location': r['location'], 'published': r['published'], 'rule': r['rule'],
                 'generated': '' if gen is None else repr(gen),
                 'diff': '' if d is None else ('0' if d == 0 else f'{d:.2e}'), 'claimed': r['claimed']})
 if GEN:   # with no Python blocks (R only), replay.R writes compare.csv
@@ -53,17 +61,20 @@ if GEN:   # with no Python blocks (R only), replay.R writes compare.csv
         w = csv.DictWriter(f, list(out[0]))
         w.writeheader()
         w.writerows(out)
-ok = n = skipped = near = 0
-for b, (k_ok, k_n, k_gen, k_near) in tally.items():
+ok = n = skipped = near = fit = 0
+for b, (k_ok, k_n, k_gen, k_near, k_fit) in tally.items():
     if k_gen == 0:
         print(f'{b}: not replayed in Python')
         skipped += 1
         continue
-    print(f'{b}: {k_ok} of {k_n} claimed values reproduced' + (f'; {k_near} more within one unit of the last printed digit' if k_near else ''))
+    print(f'{b}: {k_ok} of {k_n} claimed values reproduced' + (f'; {k_near} more within one unit of the last printed digit' if k_near else '')
+          + (f'; {k_fit} more within the screen\'s fit tolerance' if k_fit else ''))
     ok += k_ok
     n += k_n
     near += k_near
+    fit += k_fit
 print(f'\n{ok} of {n} claimed values reproduced' + (f' ({near} more within one unit of the last printed digit)' if near else '')
+      + (f' ({fit} more within the screen\'s fit tolerance)' if fit else '')
       + (f' ({skipped} block(s) not replayed in Python)' if skipped else '') + '.')
 if n == 0:
     print('No block of this paper is replayed in Python; see replay.R / README.md.')

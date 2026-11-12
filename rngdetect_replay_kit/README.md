@@ -23,4 +23,7 @@ Notes:
 - `published` is the value as the screen read it. For tables, `cell_text` in `published_values.csv`
   is the printed cell; check it (a decimal comma such as `0,343` may have been read as 343).
 - Each block reseeds; consecutive stream positions mean one program drew them in order.
-- `tolerance` is half the rounding step of the most precise value in the block.
+- `tolerance` is half the rounding step of each printed value. `rule` says whether the printed
+  value is round(), floor() or ceil() of the generated one. `fit_tolerance` is the screen's own
+  acceptance (1.5 x precision or 1e-4 x the column's range); values past the printed precision
+  but within it are counted separately. `note` says why a listed value is not claimed.
