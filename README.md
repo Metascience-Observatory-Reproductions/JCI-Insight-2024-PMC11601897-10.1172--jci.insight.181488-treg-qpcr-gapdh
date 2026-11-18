@@ -15,6 +15,10 @@ The Methods describe the experimental procedures and data availability:
 - **Statistics:** `"We performed statistical analyses using GraphPad Prism (v.8.0) and R. All data types are nonnormally distributed. Therefore, all statistical analyses are conducted using nonparametric test."`
 - **Data availability:** `"All experimental data are available in the Supporting Data Values file."`
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Finding
 
 Across all four `Fig. 4G` sheets (`Fig. 4G_TGFB1`, `Fig. 4G_CTLA4`, `Fig. 4G_KLRC1`, and `Fig. 4G_FGFBP2`), **all 1,296 cells of the `GAPDH` reference Ct column** (`324` rows per sheet, identical across the four sheets) and **all 3,024 cells of the five derived columns** (**4,320 of 4,320 cells** in total) are reproduced by R’s default Mersenne-Twister random-number generator seeded with `set.seed(123)`:
@@ -191,7 +195,3 @@ cover the rest of the reproduction.
     cd rngdetect_replay_kit && python replay.py && Rscript replay.R
 
 **Funding stated** (Acknowledgments). "This study was supported by the National Natural Science Foundation of China (81721003). The funding body had no role in study design, analysis of data, writing of the manuscript, or the decision to submit the manuscript for publication."
-
-## Important
-
-Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
